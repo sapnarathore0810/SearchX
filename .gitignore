@@ -1,0 +1,21 @@
+# Python cache
+__pycache__/
+*.pyc
+
+# Chroma Database
+data/chroma_db/
+
+# Uploaded PDFs
+data/uploaded_pdfs/
+
+# Environment variables
+.env
+
+# SQLite database
+*.sqlite3
+
+# VS Code settings
+.vscode/
+
+# Logs
+*.log
