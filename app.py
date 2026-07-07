@@ -10,6 +10,8 @@ from retrieval.vector_search import search_vector_db
 from retrieval.hybrid import hybrid_search
 from retrieval.rrf import reciprocal_rank_fusion
 from retrieval.reranker import rerank_chunks
+from llm.groq_client import generate_answer
+from prompts.rag_prompt import RAG_PROMPT_TEMPLATE
 from vectordb.database import get_collection
 
 
@@ -58,7 +60,7 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 st.markdown('<div class="main-title">Enterprise RAG - Hybrid Retrieval System</div>', unsafe_allow_html=True)
-st.markdown('<div class="subtitle">Phase 4: RRF + AI Reranker → Enhanced Retrieval Pipeline</div>', unsafe_allow_html=True)
+st.markdown('<div class="subtitle">Phase 5: Gemini Integration → Complete RAG Pipeline</div>', unsafe_allow_html=True)
 
 
 st.write("Upload multiple PDF files to parse pages, extract text contents, and perform logical chunking by headings or paragraph structures.")
@@ -211,7 +213,7 @@ if st.button("Search", type="secondary"):
         st.error("Empty vector database: No documents have been indexed yet. Please process documents first.")
     else:
         search_status = st.empty()
-        search_status.info("Running Vector, BM25, Hybrid, RRF, and AI Reranker...")
+        search_status.info("Running Vector, BM25, Hybrid, RRF, AI Reranker, and Gemini...")
         try:
             # Load all stored chunks from ChromaDB so BM25 can index them
             collection = get_collection()
@@ -239,7 +241,38 @@ if st.button("Search", type="secondary"):
                 # Apply AI Reranker on RRF results to get top 5
                 reranker_results = rerank_chunks(query, rrf_results, top_k=5)
                 
+                # Generate answer using Gemini
+                gemini_response = generate_answer(query, reranker_results, RAG_PROMPT_TEMPLATE)
+                
                 search_status.empty()
+
+                # Display Final Answer Section
+                st.markdown("---")
+                st.subheader("🤖 Final Answer")
+                
+                if "Configuration Error" in gemini_response["answer"] or "Error generating answer" in gemini_response["answer"]:
+                    st.error(gemini_response["answer"])
+                else:
+                    st.success(gemini_response["answer"])
+                    
+                    # Display Source Information
+                    if gemini_response["sources"]:
+                        st.markdown("#### 📚 Sources")
+                        source_docs = set()
+                        source_pages = set()
+                        for source in gemini_response["sources"]:
+                            source_docs.add(source["document"])
+                            source_pages.add(source["page"])
+                        
+                        st.write(f"**Documents:** {', '.join(source_docs)}")
+                        st.write(f"**Page(s):** {', '.join(map(str, sorted(source_pages)))}")
+                    
+                    # Display Retrieved Context in expandable section
+                    with st.expander("View Retrieved Context"):
+                        for i, chunk in enumerate(reranker_results, 1):
+                            st.markdown(f"**Chunk {i}** - `{chunk['document']}` (Page {chunk['page']})")
+                            st.info(chunk["text"])
+                            st.markdown("---")
 
                 # Helper to render a result list inside a column
                 def render_results(column, title, chunks, show_score=False):
@@ -265,6 +298,8 @@ if st.button("Search", type="secondary"):
                                 st.markdown("---")
 
                 # Five columns: Vector | BM25 | Hybrid | RRF | AI Reranker
+                st.markdown("---")
+                st.subheader("Retrieval Pipeline Details (Development)")
                 col1, col2, col3, col4, col5 = st.columns(5)
 
                 # Section 1 - Vector Search Results
