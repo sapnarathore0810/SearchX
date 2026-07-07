@@ -8,6 +8,8 @@ from embeddings.embedding import embed_chunks
 from vectordb.database import store_chunks, get_total_chunks_count
 from retrieval.vector_search import search_vector_db
 from retrieval.hybrid import hybrid_search
+from retrieval.rrf import reciprocal_rank_fusion
+from retrieval.reranker import rerank_chunks
 from vectordb.database import get_collection
 
 
@@ -56,7 +58,7 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 st.markdown('<div class="main-title">Enterprise RAG - Hybrid Retrieval System</div>', unsafe_allow_html=True)
-st.markdown('<div class="subtitle">Phase 3: BM25 + Vector Search → Hybrid Retrieval Pipeline</div>', unsafe_allow_html=True)
+st.markdown('<div class="subtitle">Phase 4: RRF + AI Reranker → Enhanced Retrieval Pipeline</div>', unsafe_allow_html=True)
 
 
 st.write("Upload multiple PDF files to parse pages, extract text contents, and perform logical chunking by headings or paragraph structures.")
@@ -192,7 +194,7 @@ if st.button("Process Documents", type="primary"):
 
 # --- Hybrid Retrieval Testing Section ---
 st.markdown("---")
-st.subheader("Hybrid Retrieval Testing")
+st.subheader("Enhanced Retrieval Testing")
 
 # Check total chunks in the vector DB
 db_chunks_count = get_total_chunks_count()
@@ -209,7 +211,7 @@ if st.button("Search", type="secondary"):
         st.error("Empty vector database: No documents have been indexed yet. Please process documents first.")
     else:
         search_status = st.empty()
-        search_status.info("Running Vector, BM25, and Hybrid search...")
+        search_status.info("Running Vector, BM25, Hybrid, RRF, and AI Reranker...")
         try:
             # Load all stored chunks from ChromaDB so BM25 can index them
             collection = get_collection()
@@ -230,36 +232,55 @@ if st.button("Search", type="secondary"):
             else:
                 # Run hybrid search — returns vector, bm25, and merged hybrid results
                 results = hybrid_search(query, all_stored_chunks, top_k=5)
+                
+                # Apply RRF to merge vector and BM25 results with scores
+                rrf_results = reciprocal_rank_fusion(results["vector"], results["bm25"])
+                
+                # Apply AI Reranker on RRF results to get top 5
+                reranker_results = rerank_chunks(query, rrf_results, top_k=5)
+                
                 search_status.empty()
 
                 # Helper to render a result list inside a column
-                def render_results(column, title, chunks):
+                def render_results(column, title, chunks, show_score=False):
                     with column:
                         st.markdown(f"#### {title}")
                         if not chunks:
                             st.info("No results found.")
                         else:
                             for i, chunk in enumerate(chunks):
+                                score_text = ""
+                                if show_score and "rrf_score" in chunk:
+                                    score_text = f" &nbsp;·&nbsp; RRF: `{chunk['rrf_score']}`"
+                                elif show_score and "reranker_score" in chunk:
+                                    score_text = f" &nbsp;·&nbsp; Score: `{chunk['reranker_score']}`"
+                                
                                 st.markdown(
                                     f"**#{i+1}** &nbsp;·&nbsp; "
                                     f"Chunk `{chunk['chunk_id']}` &nbsp;·&nbsp; "
                                     f"Page `{chunk['page']}` &nbsp;·&nbsp; "
-                                    f"`{chunk['document']}`"
+                                    f"`{chunk['document']}`{score_text}"
                                 )
                                 st.info(chunk["text"])
                                 st.markdown("---")
 
-                # Three columns: Vector | BM25 | Hybrid
-                col1, col2, col3 = st.columns(3)
+                # Five columns: Vector | BM25 | Hybrid | RRF | AI Reranker
+                col1, col2, col3, col4, col5 = st.columns(5)
 
                 # Section 1 - Vector Search Results
-                render_results(col1, "🔍 Vector Search Results", results["vector"])
+                render_results(col1, "🔍 Vector", results["vector"])
 
                 # Section 2 - BM25 Results
-                render_results(col2, "📝 BM25 Results", results["bm25"])
+                render_results(col2, "📝 BM25", results["bm25"])
 
                 # Section 3 - Hybrid Results
-                render_results(col3, "⚡ Hybrid Results", results["hybrid"])
+                render_results(col3, "⚡ Hybrid", results["hybrid"])
+
+                # Section 4 - RRF Results
+                render_results(col4, "🔄 RRF", rrf_results, show_score=True)
+
+                # Section 5 - AI Reranker Results
+                render_results(col5, "🤖 AI Reranker", reranker_results, show_score=True)
 
         except Exception as e:
             search_status.empty()
