@@ -1,10 +1,3 @@
-╔══════════════════════════════════════════════════╗
-             🔍 SearchX
-      Enterprise AI Document Assistant
-   Chat with PDFs using RAG + Groq + ChromaDB
-╚══════════════════════════════════════════════════╝
-
-
 <div align="center">
 
 # 🔍 SearchX
