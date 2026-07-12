@@ -1,6 +1,8 @@
 import chromadb
 from typing import List, Dict, Any
-from config import CHROMA_DB_DIR
+from config import CHROMA_DB_DIR, UPLOAD_DIR
+from pathlib import Path
+import os
 
 # Global variable to cache ChromaDB client
 _chroma_client = None
@@ -64,3 +66,119 @@ def get_total_chunks_count() -> int:
         return collection.count()
     except Exception:
         return 0
+
+def clear_database() -> None:
+    """
+    Clears all chunks from the vector database.
+    """
+    try:
+        collection = get_collection()
+        collection.delete(where={})
+    except Exception:
+        pass
+
+
+def delete_document_embeddings(document_name: str) -> int:
+    """
+    Deletes all embeddings for a specific document from ChromaDB.
+    Returns the number of chunks deleted.
+    """
+    try:
+        collection = get_collection()
+        # Get all chunks for this document
+        results = collection.get(where={"document": document_name})
+        
+        if results and results['ids']:
+            # Delete all chunks for this document
+            collection.delete(ids=results['ids'])
+            return len(results['ids'])
+        return 0
+    except Exception:
+        return 0
+
+
+def synchronize_database() -> Dict[str, int]:
+    """
+    Synchronizes ChromaDB with uploaded PDFs.
+    Removes embeddings for documents that no longer exist in the upload directory.
+    
+    Returns:
+        Dict with stats: uploaded_pdfs, indexed_pdfs, total_chunks, removed_chunks
+    """
+    print("Loading ChromaDB...")
+    collection = get_collection()
+    
+    # Get all uploaded PDFs
+    print("Checking uploaded files...")
+    uploaded_pdfs = list(UPLOAD_DIR.glob("*.pdf")) if UPLOAD_DIR.exists() else []
+    uploaded_filenames = set(pdf.name for pdf in uploaded_pdfs)
+    
+    # Get all documents from ChromaDB
+    try:
+        results = collection.get(include=["metadatas"])
+        indexed_documents = set()
+        
+        if results and results['metadatas']:
+            for meta in results['metadatas']:
+                doc_name = meta.get('document')
+                if doc_name:
+                    indexed_documents.add(doc_name)
+        
+        # Find orphaned documents (indexed but not uploaded)
+        orphaned_documents = indexed_documents - uploaded_filenames
+        
+        # Remove orphaned embeddings
+        removed_chunks = 0
+        for orphan_doc in orphaned_documents:
+            chunks_removed = delete_document_embeddings(orphan_doc)
+            removed_chunks += chunks_removed
+            print(f"Removed {chunks_removed} chunks for orphaned document: {orphan_doc}")
+        
+        # Get final stats
+        total_chunks = collection.count()
+        
+        stats = {
+            'uploaded_pdfs': len(uploaded_pdfs),
+            'indexed_pdfs': len(indexed_documents - orphaned_documents),
+            'total_chunks': total_chunks,
+            'removed_chunks': removed_chunks
+        }
+        
+        print(f"Uploaded PDFs: {stats['uploaded_pdfs']}")
+        print(f"Indexed PDFs: {stats['indexed_pdfs']}")
+        print(f"Total Chunks: {stats['total_chunks']}")
+        print(f"Removed {stats['removed_chunks']} orphan chunks")
+        print("Database synchronized successfully")
+        
+        return stats
+        
+    except Exception as e:
+        print(f"Error during synchronization: {e}")
+        return {
+            'uploaded_pdfs': len(uploaded_pdfs),
+            'indexed_pdfs': 0,
+            'total_chunks': 0,
+            'removed_chunks': 0
+        }
+
+
+def clear_all_data() -> bool:
+    """
+    Clears all data: ChromaDB and uploaded PDFs.
+    Recreates empty directories.
+    """
+    try:
+        print("Clearing ChromaDB...")
+        collection = get_collection()
+        collection.delete(where={})
+        
+        print("Clearing uploaded PDFs...")
+        if UPLOAD_DIR.exists():
+            for pdf_file in UPLOAD_DIR.glob("*.pdf"):
+                pdf_file.unlink()
+        
+        print("All data cleared successfully")
+        return True
+    except Exception as e:
+        print(f"Error clearing data: {e}")
+        return False

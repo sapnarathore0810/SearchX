@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SearchX - Enterprise AI Document Assistant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <i class="fa-solid fa-magnifying-glass logo-icon"></i>
+                    <span class="logo-text">SearchX</span>
+                </div>
+                <button class="new-chat-btn" onclick="createNewChat()">
+                    <i class="fa-solid fa-plus new-chat-icon"></i>
+                    <span class="new-chat-text">New Chat</span>
+                </button>
+            </div>
+            
+            <div class="sidebar-section">
+                <div class="section-header">
+                    <i class="fa-solid fa-clock-rotate-left section-icon"></i>
+                    <span class="section-title">Previous Chats</span>
+                </div>
+                <div id="conversationsList" class="conversations-list">
+                </div>
+            </div>
+            
+            <div class="sidebar-section">
+                <div class="section-header">
+                    <i class="fa-solid fa-file-pdf section-icon"></i>
+                    <span class="section-title">Uploaded Documents</span>
+                </div>
+                <div id="documentsList" class="documents-list">
+                </div>
+            </div>
+            
+            <div class="sidebar-footer">
+                <button class="sidebar-btn" onclick="window.location.href='/settings'">
+                    <i class="fa-solid fa-gear btn-icon"></i>
+                    <span class="btn-text">Settings</span>
+                </button>
+                <button class="sidebar-btn" onclick="window.location.href='/'">
+                    <i class="fa-solid fa-house btn-icon"></i>
+                    <span class="btn-text">Back to Home</span>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Header -->
+            <div class="main-header">
+                <button class="menu-toggle" onclick="toggleSidebar()">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div class="header-title">
+                    <h1>SearchX</h1>
+                    <p>Enterprise AI Document Assistant</p>
+                </div>
+            </div>
+            
+            <!-- Chat Messages -->
+            <div class="chat-container" id="chatContainer">
+                <div class="welcome-message" id="welcomeMessage">
+                    <div class="welcome-content">
+                        <h2><i class="fa-solid fa-magnifying-glass"></i> SearchX</h2>
+                        <p>Enterprise AI Document Assistant</p>
+                        <div class="welcome-features">
+                            <div class="feature-item">
+                                <i class="fa-solid fa-file-pdf feature-icon"></i>
+                                <span class="feature-text">Upload PDF documents</span>
+                            </div>
+                            <div class="feature-item">
+                                <i class="fa-solid fa-search feature-icon"></i>
+                                <span class="feature-text">Semantic search</span>
+                            </div>
+                            <div class="feature-item">
+                                <i class="fa-solid fa-link feature-icon"></i>
+                                <span class="feature-text">Source citations</span>
+                            </div>
+                            <div class="feature-item">
+                                <i class="fa-solid fa-robot feature-icon"></i>
+                                <span class="feature-text">Powered by Enterprise RAG</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Progress Section -->
+            <div class="progress-section" id="progressSection" style="display: none;">
+                <div class="progress-header">
+                    <i class="fa-solid fa-spinner fa-spin progress-spinner"></i>
+                    <span class="progress-title">Processing Documents...</span>
+                </div>
+                <div class="progress-steps">
+                    <div class="progress-step" id="step1">
+                        <i class="fa-regular fa-circle step-icon"></i>
+                        <span class="step-text">Uploading...</span>
+                    </div>
+                    <div class="progress-step" id="step2">
+                        <i class="fa-regular fa-circle step-icon"></i>
+                        <span class="step-text">Processing document...</span>
+                    </div>
+                    <div class="progress-step" id="step3">
+                        <i class="fa-regular fa-circle step-icon"></i>
+                        <span class="step-text">Creating embeddings...</span>
+                    </div>
+                    <div class="progress-step" id="step4">
+                        <i class="fa-regular fa-circle step-icon"></i>
+                        <span class="step-text">Index complete</span>
+                    </div>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="progressBar"></div>
+                </div>
+                <div class="progress-status" id="progressStatus">Initializing...</div>
+            </div>
+            
+            <!-- Success/Error Cards -->
+            <div class="status-card success-card" id="successCard" style="display: none;">
+                <i class="fa-solid fa-circle-check status-icon"></i>
+                <div class="status-title">Documents processed successfully</div>
+                <div class="status-details" id="successDetails"></div>
+            </div>
+            
+            <div class="status-card error-card" id="errorCard" style="display: none;">
+                <i class="fa-solid fa-circle-xmark status-icon"></i>
+                <div class="status-title">Failed to process documents</div>
+                <div class="status-details" id="errorDetails"></div>
+                <button class="retry-btn" onclick="openUploadModal()">Try uploading another file</button>
+            </div>
+            
+            <!-- Input Area -->
+            <div class="input-container">
+                <div class="input-box">
+                    <button class="attach-btn" id="attachBtn" onclick="openUploadModal()">+</button>
+                    <input type="text" id="messageInput" placeholder="Ask anything about your documents..." onkeypress="handleKeyPress(event)">
+                    <button class="send-btn" id="sendBtn" onclick="sendMessage()">↑</button>
+                </div>
+                <div class="uploaded-files-preview" id="uploadedFilesPreview"></div>
+                
+                <!-- Upload Modal -->
+                <div class="upload-modal" id="uploadModal" style="display: none;">
+                    <div class="upload-modal-content">
+                        <div class="upload-modal-header">
+                            <h3>Upload Documents</h3>
+                            <button class="close-modal" onclick="closeUploadModal()">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                        <div class="upload-drop-zone" id="dropZone">
+                            <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+                            <p class="upload-text">Drag & Drop PDF files here</p>
+                            <p class="upload-subtext">or</p>
+                            <button class="browse-btn" onclick="document.getElementById('fileInput').click()">Browse Files</button>
+                        </div>
+                        <div class="uploaded-files-list" id="uploadedFilesList"></div>
+                        <div class="upload-modal-footer">
+                            <button class="upload-cancel-btn" onclick="closeUploadModal()">Cancel</button>
+                            <button class="upload-confirm-btn" onclick="confirmUpload()">Upload</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Hidden file input -->
+    <input type="file" id="fileInput" multiple accept=".pdf" style="display: none;" onchange="handleFileSelect(event)">
+    
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

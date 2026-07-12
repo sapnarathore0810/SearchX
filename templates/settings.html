@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SearchX - Settings</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="settings-container">
+        <div class="settings-header">
+            <button class="back-btn" onclick="window.location.href='/app'">← Back</button>
+            <h1>Settings</h1>
+        </div>
+        
+        <div class="settings-content">
+            <div class="settings-section">
+                <h2>Appearance</h2>
+                <div class="setting-item">
+                    <label>Theme</label>
+                    <select id="themeSelect" onchange="saveSetting('theme', this.value)">
+                        <option value="light">Light</option>
+                        <option value="dark">Dark</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="settings-section">
+                <h2>LLM Configuration</h2>
+                <div class="setting-item">
+                    <label>Model</label>
+                    <select id="modelSelect" onchange="saveSetting('model', this.value)">
+                        <option value="llama-3.3-70b-versatile">Llama 3.3 70B</option>
+                        <option value="llama-3.1-70b-versatile">Llama 3.1 70B</option>
+                        <option value="mixtral-8x7b-32768">Mixtral 8x7B</option>
+                    </select>
+                </div>
+                <div class="setting-item">
+                    <label>Temperature</label>
+                    <input type="number" id="temperatureInput" min="0" max="1" step="0.1" value="0" onchange="saveSetting('temperature', this.value)">
+                </div>
+                <div class="setting-item">
+                    <label>Max Tokens</label>
+                    <input type="number" id="maxTokensInput" min="100" max="2000" step="50" value="600" onchange="saveSetting('max_tokens', this.value)">
+                </div>
+            </div>
+            
+            <div class="settings-section">
+                <h2>Data Management</h2>
+                <div class="setting-item">
+                    <button class="danger-btn" onclick="clearDatabase()">Clear Database</button>
+                </div>
+            </div>
+            
+            <div class="settings-section">
+                <h2>Export</h2>
+                <div class="setting-item">
+                    <label>Export Format</label>
+                    <select id="exportFormat">
+                        <option value="txt">TXT</option>
+                        <option value="markdown">Markdown</option>
+                    </select>
+                </div>
+                <div class="setting-item">
+                    <button class="secondary-btn" onclick="exportConversation()">Export Current Conversation</button>
+                </div>
+            </div>
+            
+            <div class="settings-section">
+                <h2>Developer Mode</h2>
+                <div class="setting-item">
+                    <label>
+                        <input type="checkbox" id="devModeCheck" onchange="saveSetting('developer_mode', this.checked)">
+                        Enable Developer Mode
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        async function loadSettings() {
+            try {
+                const response = await fetch('/api/settings');
+                const result = await response.json();
+                const settings = result.settings || {};
+                
+                if (settings.theme) document.getElementById('themeSelect').value = settings.theme;
+                if (settings.model) document.getElementById('modelSelect').value = settings.model;
+                if (settings.temperature) document.getElementById('temperatureInput').value = settings.temperature;
+                if (settings.max_tokens) document.getElementById('maxTokensInput').value = settings.max_tokens;
+                if (settings.developer_mode) document.getElementById('devModeCheck').checked = settings.developer_mode === 'true';
+            } catch (error) {
+                console.error('Error loading settings:', error);
+            }
+        }
+        
+        async function saveSetting(key, value) {
+            try {
+                await fetch('/api/settings', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ [key]: value })
+                });
+            } catch (error) {
+                console.error('Error saving setting:', error);
+            }
+        }
+        
+        async function clearDatabase() {
+            if (!confirm('Are you sure you want to clear the database? This will delete all documents and conversations.')) return;
+            
+            try {
+                const response = await fetch('/api/clear', { method: 'POST' });
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('Database cleared successfully');
+                } else {
+                    alert('Error: ' + result.error);
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+        
+        async function exportConversation() {
+            const format = document.getElementById('exportFormat').value;
+            // This would need the current conversation ID
+            alert('Export functionality - implement with conversation ID');
+        }
+        
+        window.onload = loadSettings;
+    </script>
+</body>
+</html>

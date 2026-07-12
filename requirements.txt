@@ -1,4 +1,4 @@
-streamlit
+flask
 pymupdf
 sentence-transformers
 chromadb

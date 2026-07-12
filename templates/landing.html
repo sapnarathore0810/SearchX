@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SearchX - Enterprise AI Document Assistant</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+</head>
+<body>
+    <div class="landing-container">
+        <div class="hero-title">SearchX</div>
+        <div class="hero-subtitle">Enterprise AI Document Assistant</div>
+        <div class="hero-description">
+            SearchX is an AI-powered Enterprise Retrieval-Augmented Generation (RAG) platform that allows users to upload PDF documents, search through them intelligently, and receive accurate answers with source citations in seconds.
+        </div>
+        
+        <div class="feature-grid">
+            <div class="feature-card">
+                <div class="feature-icon">📄</div>
+                <div class="feature-title">Upload PDFs</div>
+                <div class="feature-description">Upload one or multiple PDF documents to build your knowledge base.</div>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">🔍</div>
+                <div class="feature-title">Smart Search</div>
+                <div class="feature-description">Semantic search powered by vector embeddings and BM25 for accurate retrieval.</div>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">🤖</div>
+                <div class="feature-title">AI Answers</div>
+                <div class="feature-description">Receive accurate answers generated only from your uploaded documents.</div>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">📚</div>
+                <div class="feature-title">Source Citations</div>
+                <div class="feature-description">Every answer includes document name and page references for verification.</div>
+            </div>
+        </div>
+        
+        <div class="continue-button">
+            <button onclick="window.location.href='/app'" class="btn-primary">Continue →</button>
+        </div>
+    </div>
+</body>
+</html>
