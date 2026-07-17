@@ -13,7 +13,7 @@ from config import UPLOAD_DIR
 from parser.pdf_parser import parse_pdf
 from chunking.smart_chunk import chunk_document
 from embeddings.embedding import embed_chunks
-from vectordb.database import store_chunks, get_total_chunks_count, clear_database,delete_document_embeddings, synchronize_database, clear_all_data
+from vectordb.database import store_chunks, get_total_chunks_count, clear_database,delete_document_embeddings, synchronize_database, clear_all_data, detect_page_query, get_chunks_by_page
 from retrieval.vector_search import search_vector_db
 from retrieval.hybrid import hybrid_search
 from retrieval.rrf import reciprocal_rank_fusion
@@ -287,31 +287,48 @@ def query():
         uploaded_pdfs = list(UPLOAD_DIR.glob("*.pdf")) if UPLOAD_DIR.exists() else []
         uploaded_filenames = set(pdf.name for pdf in uploaded_pdfs)
         
-        # Load all stored chunks
-        collection = get_collection()
-        raw = collection.get(include=["documents", "metadatas"])
-        all_stored_chunks = []
+        # Check if query is page-specific
+        page_number = detect_page_query(question)
         
-        if raw and raw["documents"]:
-            for doc_text, meta in zip(raw["documents"], raw["metadatas"]):
-                # Only include chunks from documents that currently exist
-                doc_name = meta.get("document")
-                if doc_name and doc_name in uploaded_filenames:
-                    all_stored_chunks.append({
-                        "text": doc_text,
-                        "document": doc_name,
-                        "page": meta["page"],
-                        "chunk_id": meta["chunk_id"]
-                    })
-        
-        if not all_stored_chunks:
-            return jsonify({'error': 'No chunks found in database. Please upload and process documents first.'}), 400
-        
-        # Run retrieval pipeline
-        results = hybrid_search(question, all_stored_chunks, top_k=10)
-        rrf_results = reciprocal_rank_fusion(results["vector"], results["bm25"])
-        reranked_top10 = rerank_chunks(question, rrf_results, top_k=10)
-        final_chunks = reranked_top10[:3]
+        if page_number is not None:
+            # Page-specific query: use metadata filtering
+            print(f"Page-specific query detected. Using metadata filtering for page {page_number}")
+            final_chunks = get_chunks_by_page(page_number, uploaded_filenames)
+            
+            if not final_chunks:
+                return jsonify({'error': f'No content found on page {page_number} in the uploaded documents.'}), 400
+            
+            # Skip reranking for page-specific queries - send all chunks from that page
+            print(f"Sending {len(final_chunks)} chunks from page {page_number} to LLM")
+        else:
+            # Semantic query: use hybrid retrieval pipeline
+            print("Semantic query detected. Using hybrid retrieval pipeline")
+            
+            # Load all stored chunks
+            collection = get_collection()
+            raw = collection.get(include=["documents", "metadatas"])
+            all_stored_chunks = []
+            
+            if raw and raw["documents"]:
+                for doc_text, meta in zip(raw["documents"], raw["metadatas"]):
+                    # Only include chunks from documents that currently exist
+                    doc_name = meta.get("document")
+                    if doc_name and doc_name in uploaded_filenames:
+                        all_stored_chunks.append({
+                            "text": doc_text,
+                            "document": doc_name,
+                            "page": meta["page"],
+                            "chunk_id": meta["chunk_id"]
+                        })
+            
+            if not all_stored_chunks:
+                return jsonify({'error': 'No chunks found in database. Please upload and process documents first.'}), 400
+            
+            # Run retrieval pipeline
+            results = hybrid_search(question, all_stored_chunks, top_k=10)
+            rrf_results = reciprocal_rank_fusion(results["vector"], results["bm25"])
+            reranked_top10 = rerank_chunks(question, rrf_results, top_k=10)
+            final_chunks = reranked_top10[:5]
         
         # Generate answer with conversation history
         groq_response = generate_answer(question, final_chunks, RAG_PROMPT_TEMPLATE, conversation_history)
@@ -326,11 +343,18 @@ def query():
             add_message(conversation_id, 'assistant', groq_response["answer"], 
                        str(sources_list), str(pages_list))
         
-        return jsonify({
-            'success': True,
-            'answer': groq_response["answer"],
-            'sources': groq_response["sources"],
-            'retrieval_details': {
+        # Build retrieval details based on query type
+        if page_number is not None:
+            retrieval_details = {
+                'query_type': 'page_specific',
+                'page_number': page_number,
+                'retrieved_chunks': len(final_chunks),
+                'sent_to_llm': len(final_chunks),
+                'response_time': response_time
+            }
+        else:
+            retrieval_details = {
+                'query_type': 'semantic',
                 'vector_count': len(results["vector"]),
                 'bm25_count': len(results["bm25"]),
                 'hybrid_count': len(results["hybrid"]),
@@ -339,6 +363,12 @@ def query():
                 'sent_to_llm': len(final_chunks),
                 'response_time': response_time
             }
+        
+        return jsonify({
+            'success': True,
+            'answer': groq_response["answer"],
+            'sources': groq_response["sources"],
+            'retrieval_details': retrieval_details
         })
         
     except Exception as e:

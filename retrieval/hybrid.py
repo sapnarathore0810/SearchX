@@ -2,7 +2,7 @@ from typing import List, Dict, Any
 from retrieval.vector_search import search_vector_db
 from retrieval.bm25 import bm25_search
 
-def hybrid_search(query: str, chunks: List[Dict[str, Any]], top_k: int = 5) -> Dict[str, Any]:
+def hybrid_search(query: str, chunks: List[Dict[str, Any]], top_k: int = 10) -> Dict[str, Any]:
     """
     Runs Vector Search and BM25 Search in parallel, then merges their results
     by removing duplicates. Chunk identity is determined by (document, chunk_id).
@@ -23,6 +23,8 @@ def hybrid_search(query: str, chunks: List[Dict[str, Any]], top_k: int = 5) -> D
 
     # Merge vector and BM25 results, removing duplicate chunks
     hybrid_results = merge_results(vector_results, bm25_results)
+
+    print(f"Hybrid Search: Merged {len(hybrid_results)} unique chunks")
 
     return {
         "vector": vector_results,

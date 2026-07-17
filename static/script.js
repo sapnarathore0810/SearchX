@@ -1128,91 +1128,10 @@ function addSuggestedQuestions(content, sources = null) {
 }
 
 // Generate suggestions based on content and sources
+// Disabled: Hardcoded suggestions are not relevant to uploaded documents
+// Dynamic generation requires document analysis which is not implemented
 function generateSuggestions(content, sources) {
-    const suggestions = [];
-    const lowerContent = content.toLowerCase();
-    
-    // Extract keywords from content
-    const keywords = [];
-    if (lowerContent.includes('leave')) keywords.push('leave');
-    if (lowerContent.includes('salary') || lowerContent.includes('pay')) keywords.push('salary');
-    if (lowerContent.includes('notice')) keywords.push('notice');
-    if (lowerContent.includes('benefit') || lowerContent.includes('insurance')) keywords.push('benefit');
-    if (lowerContent.includes('system') || lowerContent.includes('requirement')) keywords.push('system');
-    if (lowerContent.includes('laptop') || lowerContent.includes('device')) keywords.push('laptop');
-    if (lowerContent.includes('password') || lowerContent.includes('security')) keywords.push('password');
-    if (lowerContent.includes('holiday') || lowerContent.includes('vacation')) keywords.push('holiday');
-    
-    // Generate questions based on keywords
-    if (keywords.includes('leave')) {
-        suggestions.push('How many casual leaves are allowed?');
-        suggestions.push('Can unused leave be carried forward?');
-        suggestions.push('What is the sick leave policy?');
-    }
-    
-    if (keywords.includes('salary') || keywords.includes('pay')) {
-        suggestions.push('What is the notice period?');
-        suggestions.push('How is bonus calculated?');
-        suggestions.push('When is salary credited?');
-    }
-    
-    if (keywords.includes('notice')) {
-        suggestions.push('What is the notice period for resignation?');
-        suggestions.push('Can notice period be reduced?');
-    }
-    
-    if (keywords.includes('benefit') || keywords.includes('insurance')) {
-        suggestions.push('What health benefits are available?');
-        suggestions.push('How do I enroll in insurance?');
-        suggestions.push('What is covered under medical benefits?');
-    }
-    
-    if (keywords.includes('system') || keywords.includes('requirement')) {
-        suggestions.push('What are the hardware requirements?');
-        suggestions.push('Which operating systems are supported?');
-        suggestions.push('How do I request a laptop?');
-    }
-    
-    if (keywords.includes('laptop') || keywords.includes('device')) {
-        suggestions.push('How do I get a company laptop?');
-        suggestions.push('What is the laptop replacement policy?');
-        suggestions.push('Can I use my personal laptop?');
-    }
-    
-    if (keywords.includes('password') || keywords.includes('security')) {
-        suggestions.push('How do I reset my password?');
-        suggestions.push('What are the password requirements?');
-        suggestions.push('How do I enable two-factor authentication?');
-    }
-    
-    if (keywords.includes('holiday') || keywords.includes('vacation')) {
-        suggestions.push('What are the company holidays?');
-        suggestions.push('How do I request time off?');
-        suggestions.push('What is the vacation policy?');
-    }
-    
-    // If no specific suggestions, generate from content
-    if (suggestions.length === 0) {
-        // Extract numbers and create questions
-        const numberMatches = content.match(/\d+\s*(days|months|years|hours|percent|%)/gi);
-        if (numberMatches) {
-            suggestions.push(`Tell me more about ${numberMatches[0]}`);
-        }
-        
-        // Extract policy terms
-        const terms = content.match(/(policy|rule|guideline|requirement|procedure|process)/gi);
-        if (terms) {
-            suggestions.push(`What are the ${terms[0]} details?`);
-        }
-    }
-    
-    // If still no suggestions, add generic ones
-    if (suggestions.length === 0) {
-        suggestions.push('Tell me more about this topic');
-        suggestions.push('What are the key points?');
-        suggestions.push('Is there any exception to this?');
-    }
-    
-    // Remove duplicates and limit to 3
-    return [...new Set(suggestions)].slice(0, 3);
+    // Return empty array to hide suggestion chips
+    // This prevents displaying irrelevant generic questions
+    return [];
 }

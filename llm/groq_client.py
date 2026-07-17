@@ -1,7 +1,8 @@
 import os
+import re
 from dotenv import load_dotenv
 from groq import Groq
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Tuple
 
 # Load environment variables
 load_dotenv()
@@ -64,6 +65,113 @@ def load_groq_client():
         print(f"Model: {GROQ_MODEL}")
     return _groq_client
 
+
+def classify_query_type(query: str) -> Tuple[str, int]:
+    """
+    Classifies the user's query into complexity categories and returns appropriate max_tokens.
+
+    Category A (Simple): Short factual answers - max_tokens = 500
+    Category B (Medium): Moderate synthesis - max_tokens = 800
+    Category C (Complex): Multi-page synthesis - max_tokens = 1200
+
+    Args:
+        query (str): The user's question
+
+    Returns:
+        Tuple[str, int]: (category_name, max_tokens)
+    """
+    query_lower = query.lower().strip()
+
+    # Category C - High Complexity (Multi-page synthesis)
+    complex_keywords = [
+        'executive summary',
+        'summarize the entire',
+        'summarize the whole',
+        'summarize the document',
+        'summarize the report',
+        'compare all',
+        'compare every',
+        'action plan',
+        'list every recommendation',
+        'list all recommendations',
+        'comprehensive summary',
+        'complete summary',
+        'full summary',
+        'overall summary',
+        'entire document',
+        'whole document',
+        'all sections',
+        'all functions',
+        'all topics',
+        'detailed analysis',
+        'in-depth analysis'
+    ]
+
+    for keyword in complex_keywords:
+        if keyword in query_lower:
+            print(f"[QUERY TYPE] Complex")
+            print(f"[max_tokens] 1200")
+            return ("Complex", 1200)
+
+    # Category C - Comparison questions (require synthesis of multiple sections)
+    comparison_patterns = [
+        r'compare\s+\w+\s+and\s+\w+',  # "compare X and Y"
+        r'difference\s+between\s+\w+\s+and\s+\w+',  # "difference between X and Y"
+        r'similarities?\s+between\s+\w+\s+and\s+\w+',  # "similarities between X and Y"
+        r'vs\s+',  # "X vs Y"
+    ]
+
+    for pattern in comparison_patterns:
+        if re.search(pattern, query_lower):
+            print(f"[QUERY TYPE] Complex")
+            print(f"[max_tokens] 1200")
+            return ("Complex", 1200)
+
+    # Category B - Medium Complexity (Moderate synthesis)
+    medium_keywords = [
+        'explain',
+        'describe',
+        'summarize',
+        'recommendation',
+        'recommendations',
+        'findings',
+        'conclusion',
+        'conclusions',
+        'analysis',
+        'overview',
+        'details',
+        'key points',
+        'main points',
+        'highlights',
+        'summary of',
+        'explain the',
+        'describe the',
+        'what are the',
+        'list the',
+        'what is the purpose',
+        'what is the objective',
+        'what is the goal',
+        'how does',
+        'how do',
+        'why is',
+        'why does',
+        'section',
+        'chapter'
+    ]
+
+    for keyword in medium_keywords:
+        if keyword in query_lower:
+            print(f"[QUERY TYPE] Medium")
+            print(f"[max_tokens] 800")
+            return ("Medium", 800)
+
+    # Category A - Simple Fact Questions (Short factual answers)
+    # Default to Simple if no complex or medium keywords found
+    print(f"[QUERY TYPE] Simple")
+    print(f"[max_tokens] 500")
+    return ("Simple", 500)
+
+
 def test_groq_connection():
     """
     Test function to verify Groq API connection.
@@ -106,12 +214,12 @@ def generate_answer(
 ) -> Dict[str, Any]:
     """
     Generates an answer using Groq's Llama 3.3 70B model based on the retrieved chunks.
-    
+
     Args:
         query: The user's question
         chunks: List of retrieved chunks (top 5 from reranker)
         prompt_template: The RAG prompt template
-        
+
     Returns:
         Dict containing the answer and source information
     """
@@ -120,11 +228,14 @@ def generate_answer(
             "answer": "No relevant chunks were retrieved from the documents.",
             "sources": []
         }
-    
+
     try:
+        # Classify query type and determine max_tokens
+        query_type, max_tokens = classify_query_type(query)
+
         # Load the client
         client = load_groq_client()
-        
+
         # Build the context from chunks
         context_parts = []
         for i, chunk in enumerate(chunks, 1):
@@ -144,13 +255,27 @@ def generate_answer(
 
 Answer ONLY using the information provided in the retrieved context.
 
-If the answer is explicitly present in the context, provide a direct and factual answer.
+Synthesize information from multiple chunks into a coherent, comprehensive answer.
 
-If the answer is partially available, provide the available information and clearly state what is missing.
+If the answer can be reasonably inferred from the retrieved context, provide that answer confidently.
+
+Use professional phrases like "Based on the uploaded document...", "The document indicates that...", "According to the uploaded report...", or "The uploaded PDF explains that..." to introduce your answers.
 
 Never use outside knowledge, assumptions, or information not present in the context.
 
 Never hallucinate or make up information.
+
+Provide direct, factual answers without hesitation when the context clearly contains the information.
+
+If the answer is partially available, provide the available information and clearly state what is missing.
+
+When asked for a summary or executive summary, provide an actual synthesized summary of the key points, not a description of the document structure.
+
+When asked to compare two sections or topics, provide a structured comparison using bullet points or a table format showing similarities and differences.
+
+When asked for recommendations, list all recommendations found in the context with their details.
+
+When asked about purpose or objectives, infer and state the purpose clearly if the context provides relevant information.
 
 If multiple chunks contain the same information, merge them into one clean, coherent answer.
 
@@ -158,7 +283,15 @@ If the answer is a number, duration, date, policy, or requirement, state it dire
 
 Be concise, factual, and professional.
 
-If the answer is completely absent from the context, reply exactly: "The uploaded documents do not contain enough information to answer this question."""
+When citing information, naturally mention the page number if available.
+
+Only cite pages that are explicitly mentioned in the retrieved context. Never fabricate citations.
+
+Use generic terms like "uploaded document", "uploaded report", or "uploaded PDF" instead of specific document types unless the context specifies the type.
+
+Only state "The uploaded document does not contain enough information to answer this question" when the retrieved context truly contains no relevant information to the question.
+
+Avoid repetitive phrases like "does not explicitly state" or "not mentioned" when the context provides relevant information."""
         
         # Build messages array with conversation history
         messages = [{"role": "system", "content": system_message}]
@@ -177,7 +310,7 @@ If the answer is completely absent from the context, reply exactly: "The uploade
             model=GROQ_MODEL,
             messages=messages,
             temperature=0,
-            max_tokens=600
+            max_tokens=max_tokens
         )
         
         answer = response.choices[0].message.content

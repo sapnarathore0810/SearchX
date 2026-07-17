@@ -22,7 +22,7 @@ def build_bm25_index(chunks: List[Dict[str, Any]]):
     index = BM25Okapi(tokenized_corpus)
     return index, chunks
 
-def bm25_search(query: str, chunks: List[Dict[str, Any]], top_k: int = 5) -> List[Dict[str, Any]]:
+def bm25_search(query: str, chunks: List[Dict[str, Any]], top_k: int = 10) -> List[Dict[str, Any]]:
     """
     Search using BM25 keyword matching.
     Returns the top_k most relevant chunks.
@@ -52,5 +52,10 @@ def bm25_search(query: str, chunks: List[Dict[str, Any]], top_k: int = 5) -> Lis
 
     # Return top matching chunks (skip zero-score chunks)
     top_chunks = [chunk for score, chunk in scored_chunks[:top_k] if score > 0]
+
+    print(f"BM25 Search: Retrieved {len(top_chunks)} chunks")
+    if top_chunks:
+        pages = set(chunk["page"] for chunk in top_chunks)
+        print(f"BM25 Search Pages: {sorted(pages)}")
 
     return top_chunks

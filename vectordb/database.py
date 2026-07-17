@@ -1,8 +1,9 @@
 import chromadb
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Optional
 from config import CHROMA_DB_DIR, UPLOAD_DIR
 from pathlib import Path
 import os
+import re
 
 # Global variable to cache ChromaDB client
 _chroma_client = None
@@ -182,3 +183,82 @@ def clear_all_data() -> bool:
     except Exception as e:
         print(f"Error clearing data: {e}")
         return False
+
+
+def detect_page_query(query: str) -> Optional[int]:
+    """
+    Detects if a query is asking for a specific page number.
+    
+    Args:
+        query (str): The user's query.
+        
+    Returns:
+        Optional[int]: The page number if detected, None otherwise.
+    """
+    # Patterns to detect page-specific queries
+    patterns = [
+        r'page\s+(\d+)',  # "page 5", "page 10"
+        r'page\s+(\d+)\s*\?',  # "page 5?"
+        r'what\s+(is|are|was|were)\s+(written|on|contained)\s+on\s+page\s+(\d+)',  # "what is on page 5"
+        r'what\s+(is|are|was|were)\s+page\s+(\d+)',  # "what is page 5"
+        r'summarize\s+page\s+(\d+)',  # "summarize page 5"
+        r'tell\s+me\s+about\s+page\s+(\d+)',  # "tell me about page 5"
+        r'show\s+me\s+page\s+(\d+)',  # "show me page 5"
+        r'page\s+(\d+)\s+(summary|content|text|information)',  # "page 5 summary"
+    ]
+    
+    for pattern in patterns:
+        match = re.search(pattern, query, re.IGNORECASE)
+        if match:
+            # Extract the page number (it's the last group in some patterns)
+            page_num = match.group(match.lastindex)
+            print(f"Detected page query: '{query}' -> Page {page_num}")
+            return int(page_num)
+    
+    return None
+
+
+def get_chunks_by_page(page_number: int, uploaded_filenames: set) -> List[Dict[str, Any]]:
+    """
+    Retrieves all chunks from a specific page number using metadata filtering.
+    
+    Args:
+        page_number (int): The page number to retrieve.
+        uploaded_filenames (set): Set of currently uploaded document filenames.
+        
+    Returns:
+        List[Dict[str, Any]]: List of chunks from the specified page.
+    """
+    print(f"Retrieving chunks for page {page_number}")
+    
+    try:
+        collection = get_collection()
+        
+        # Query ChromaDB with metadata filter for page number
+        results = collection.get(
+            where={"page": page_number},
+            include=["documents", "metadatas"]
+        )
+        
+        chunks = []
+        if results and results["documents"]:
+            for doc_text, meta in zip(results["documents"], results["metadatas"]):
+                doc_name = meta.get("document")
+                # Only include chunks from currently uploaded documents
+                if doc_name and doc_name in uploaded_filenames:
+                    chunks.append({
+                        "text": doc_text,
+                        "document": doc_name,
+                        "page": meta["page"],
+                        "chunk_id": meta["chunk_id"]
+                    })
+        
+        print(f"Retrieved {len(chunks)} chunks from page {page_number}")
+        retrieved_pages = set(chunk["page"] for chunk in chunks)
+        print(f"Retrieved pages: {sorted(retrieved_pages)}")
+        
+        return chunks
+        
+    except Exception as e:
+        print(f"Error retrieving chunks by page: {e}")
+        return []

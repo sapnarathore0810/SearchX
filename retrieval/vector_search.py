@@ -2,7 +2,7 @@ from typing import List, Dict, Any
 from embeddings.embedding import embed_query
 from vectordb.database import get_collection
 
-def search_vector_db(query: str, top_k: int = 5) -> List[Dict[str, Any]]:
+def search_vector_db(query: str, top_k: int = 10) -> List[Dict[str, Any]]:
     """
     Embeds the query and retrieves the Top K most similar chunks from ChromaDB.
     
@@ -42,5 +42,10 @@ def search_vector_db(query: str, top_k: int = 5) -> List[Dict[str, Any]]:
                 "page": metadatas[idx]["page"],
                 "text": documents[idx]
             })
+    
+    print(f"Vector Search: Retrieved {len(retrieved_chunks)} chunks")
+    if retrieved_chunks:
+        pages = set(chunk["page"] for chunk in retrieved_chunks)
+        print(f"Vector Search Pages: {sorted(pages)}")
             
     return retrieved_chunks

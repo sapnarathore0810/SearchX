@@ -50,12 +50,17 @@ def reciprocal_rank_fusion(
         key=lambda x: x["score"],
         reverse=True
     )
-    
+
     # Return only the chunk data with RRF score
     result = []
     for item in sorted_chunks:
         chunk = item["chunk"].copy()
         chunk["rrf_score"] = round(item["score"], 4)
         result.append(chunk)
-    
+
+    print(f"RRF: Fused {len(result)} chunks with reciprocal rank fusion")
+    if result:
+        pages = set(chunk["page"] for chunk in result)
+        print(f"RRF Pages: {sorted(pages)}")
+
     return result
