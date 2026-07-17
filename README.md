@@ -1,140 +1,218 @@
-<div align="center">
+# 🚀 SearchX – Enterprise AI Document Assistant
 
-<h1>SearchX</h1>
+<p align="center">
 
-<h3>Enterprise AI Document Assistant using Retrieval-Augmented Generation (RAG)</h3>
+![Python](https://img.shields.io/badge/Python-3.11+-blue?logo=python)
+![Flask](https://img.shields.io/badge/Flask-Web%20Framework-black?logo=flask)
+![ChromaDB](https://img.shields.io/badge/VectorDB-ChromaDB-blueviolet)
+![Groq](https://img.shields.io/badge/LLM-Groq-orange)
+![License](https://img.shields.io/badge/License-MIT-green)
+![Status](https://img.shields.io/badge/Status-Completed-success)
 
-<p>
-<img src="https://readme-typing-svg.demolab.com?font=Poppins&weight=600&size=26&duration=3500&pause=1000&color=8B5E3C&center=true&vCenter=true&width=700&lines=Enterprise+AI+Document+Assistant;Chat+with+Your+PDFs;RAG+%7C+Groq+%7C+ChromaDB+%7C+Flask;Fast+Semantic+Document+Search"/>
 </p>
 
-<p>
-<img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white">
-<img src="https://img.shields.io/badge/Flask-000000?style=for-the-badge&logo=flask&logoColor=white">
-<img src="https://img.shields.io/badge/ChromaDB-F28C28?style=for-the-badge">
-<img src="https://img.shields.io/badge/Groq-F55036?style=for-the-badge">
-<img src="https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white">
-</p>
+---
 
-</div>
+# 📖 Overview
+
+**SearchX** is an AI-powered Enterprise Document Assistant that enables users to upload PDF documents and interact with them using natural language.
+
+Unlike traditional document search, SearchX combines **Hybrid Retrieval**, **BM25**, **Vector Search**, **Reciprocal Rank Fusion (RRF)**, **Cross-Encoder Reranking**, and **Large Language Models (LLMs)** to deliver highly accurate, context-aware answers with page citations.
+
+The system is designed to reduce manual document analysis while improving retrieval accuracy and minimizing hallucinations.
 
 ---
 
-# Overview
+# ✨ Features
 
-SearchX is an Enterprise AI-powered Document Assistant that enables users to upload PDF documents and interact with them using natural language. It combines Retrieval-Augmented Generation (RAG), semantic search, ChromaDB vector storage, and Groq LLMs to deliver accurate, context-aware responses with document citations.
-
----
-
-# Features
-
-<table>
-<tr>
-<td width="50%">
-
-✔ Multi-PDF Upload
-
-✔ Intelligent PDF Parsing
-
-✔ Smart Chunking
-
-✔ Semantic Embeddings
-
-✔ ChromaDB Vector Database
-
-✔ Hybrid Retrieval
-
-</td>
-
-<td width="50%">
-
-✔ Groq LLM Integration
-
-✔ AI Answer Generation
-
-✔ Confidence Scores
-
-✔ Source Citations
-
-✔ Chat History
-
-✔ Responsive UI
-
-</td>
-</tr>
-</table>
+- 📄 Upload and analyze PDF documents
+- 🤖 AI-powered document question answering
+- 🔍 Hybrid Search (Vector + BM25)
+- 🧠 Semantic Retrieval
+- 📑 Page-Specific Retrieval
+- 🎯 Cross-Encoder Reranking
+- 🔄 Reciprocal Rank Fusion (RRF)
+- 📚 Source Citations with Page Numbers
+- 📊 Confidence Score
+- 💬 Conversation History
+- ⚡ Groq Llama 3.3 Integration
+- 🎨 Modern Flask Web Interface
+- 🚫 Hallucination Prevention
 
 ---
 
-# Tech Stack
-
-| Technology | Usage |
-|------------|-------|
-| <img src="https://skillicons.dev/icons?i=python" width="22"/> Python | Backend |
-| <img src="https://skillicons.dev/icons?i=flask" width="22"/> Flask | Web Framework |
-| <img src="https://skillicons.dev/icons?i=html" width="22"/> HTML | Frontend |
-| <img src="https://skillicons.dev/icons?i=css" width="22"/> CSS | Styling |
-| <img src="https://skillicons.dev/icons?i=javascript" width="22"/> JavaScript | Client-side Logic |
-| <img src="https://img.shields.io/badge/ChromaDB-orange?style=flat-square"/> ChromaDB | Vector Database |
-| <img src="https://img.shields.io/badge/Groq-red?style=flat-square"/> Groq | Large Language Model |
-| <img src="https://skillicons.dev/icons?i=sqlite" width="22"/> SQLite | Metadata Storage |
-
----
-
-# Architecture
+# 🏗 System Architecture
 
 ```text
-                User
-                  │
-                  ▼
-           Upload PDF Files
-                  │
-                  ▼
-            PDF Parser
-                  │
-                  ▼
-        Smart Chunk Generator
-                  │
-                  ▼
-      Embedding Generation Model
-                  │
-                  ▼
-          ChromaDB Vector Store
-                  │
-                  ▼
-        Semantic Similarity Search
-                  │
-                  ▼
-            Groq LLM (RAG)
-                  │
-                  ▼
-      AI Response + Source Citation
+                    User
+                      │
+                      ▼
+               Upload PDF
+                      │
+                      ▼
+              PDF Processing
+                      │
+        ┌─────────────┴─────────────┐
+        ▼                           ▼
+   Smart Chunking             Metadata Extraction
+        │                           │
+        └─────────────┬─────────────┘
+                      ▼
+               Embedding Generation
+            (BAAI/bge-small-en-v1.5)
+                      │
+                      ▼
+                  ChromaDB
+                      │
+        ┌─────────────┴─────────────┐
+        ▼                           ▼
+      BM25                   Vector Search
+        │                           │
+        └─────────────┬─────────────┘
+                      ▼
+          Reciprocal Rank Fusion
+                      │
+                      ▼
+         Cross-Encoder Reranker
+                      │
+                      ▼
+              Top Relevant Chunks
+                      │
+                      ▼
+              Groq Llama 3.3 LLM
+                      │
+                      ▼
+      Answer + Citations + Confidence
 ```
 
 ---
 
-# Installation
+# 🛠 Tech Stack
+
+## Backend
+
+- Flask
+- Python
+- SQLite
+- ChromaDB
+
+## AI & Machine Learning
+
+- Groq API
+- Llama 3.3 70B
+- Sentence Transformers
+- BAAI/bge-small-en-v1.5
+- BAAI/bge-reranker-base
+- rank-bm25
+
+## Frontend
+
+- HTML5
+- CSS3
+- JavaScript
+
+---
+
+# 🔥 AI Pipeline
+
+```
+PDF Upload
+      ↓
+Text Extraction
+      ↓
+Smart Chunking
+      ↓
+Embedding Generation
+      ↓
+Store in ChromaDB
+      ↓
+Hybrid Retrieval
+(Vector + BM25)
+      ↓
+Reciprocal Rank Fusion
+      ↓
+Cross-Encoder Reranking
+      ↓
+Groq LLM
+      ↓
+Final Answer
+```
+
+---
+
+# 📂 Project Structure
+
+```
+SearchX/
+
+├── app.py
+├── config.py
+├── requirements.txt
+│
+├── llm/
+├── prompts/
+├── retrieval/
+├── vectordb/
+├── templates/
+├── static/
+├── utils/
+├── uploads/
+└── data/
+```
+
+---
+
+# 🚀 Installation
+
+## Clone Repository
 
 ```bash
-git clone https://github.com/yourusername/SearchX.git
+git clone https://github.com/sapnarathore0810/SearchX.git
 
 cd SearchX
+```
 
+---
+
+## Create Virtual Environment
+
+```bash
 python -m venv venv
+```
 
+### Windows
+
+```bash
 venv\Scripts\activate
+```
 
+### Linux / macOS
+
+```bash
+source venv/bin/activate
+```
+
+---
+
+## Install Dependencies
+
+```bash
 pip install -r requirements.txt
 ```
 
-Create `.env`
+---
+
+## Configure Environment
+
+Create a `.env` file
 
 ```env
-GROQ_API_KEY=YOUR_API_KEY
-GROQ_MODEL=llama-3.3-70b-versatile
+GROQ_API_KEY=your_api_key_here
 ```
 
-Run
+---
+
+## Run Application
 
 ```bash
 python app.py
@@ -142,46 +220,85 @@ python app.py
 
 ---
 
-# Project Structure
+# 💡 Example Questions
 
-```text
-SearchX/
-│
-├── app.py
-├── config.py
-├── database.py
-├── llm/
-├── parser/
-├── embeddings/
-├── retrieval/
-├── chunking/
-├── prompts/
-├── vectordb/
-├── static/
-├── templates/
-├── data/
-│   ├── uploaded_pdfs/
-│   └── chroma_db/
-└── requirements.txt
-```
+## General Questions
 
----
+- What is this document about?
+- Summarize the document.
+- Generate an executive summary.
 
-# Future Improvements
+## Page Queries
 
-- OCR Support
-- DOCX & PPT Support
-- Multi-document Comparison
-- PDF Highlighting
-- Streaming Responses
-- User Authentication
-- Cloud Deployment
-- Enterprise Access Control
+- What is written on page 18?
+- Summarize page 10.
+- Explain page 25.
+
+## Comparison
+
+- Compare Collections and Field Audit.
+- Compare Section A and Section B.
+
+## Recommendations
+
+- List all recommendations.
+- What improvements are suggested?
 
 ---
 
-# Author
+# 🎯 Key Capabilities
+
+| Feature | Supported |
+|----------|-----------|
+| PDF Upload | ✅ |
+| Smart Chunking | ✅ |
+| Vector Search | ✅ |
+| BM25 Search | ✅ |
+| Hybrid Search | ✅ |
+| RRF | ✅ |
+| Cross-Encoder Reranking | ✅ |
+| Page Retrieval | ✅ |
+| Source Citations | ✅ |
+| Confidence Score | ✅ |
+| Hallucination Prevention | ✅ |
+| Conversation History | ✅ |
+
+---
+
+# 📸 Screenshots
+
+> Add screenshots of:
+
+- Home Page
+- Upload Interface
+- Chat Interface
+- Document Analysis
+- Source Citations
+
+---
+
+# 🔮 Future Scope
+
+- Support for DOCX, PPTX, and TXT
+- OCR for scanned PDFs
+- Multi-document querying
+- Multi-language document support
+- Voice-based document interaction
+- Cloud deployment
+- User authentication and role management
+
+---
+
+# 👩‍💻 Author
 
 **Sapna Rathore**
 
-AI & Data Science Engineering
+Artificial Intelligence & Data Science Student
+
+GitHub: https://github.com/sapnarathore0810
+
+LinkedIn: *(Add your LinkedIn profile here)*
+
+---
+
+# ⭐ If you found this project useful, consider giving it a star!
