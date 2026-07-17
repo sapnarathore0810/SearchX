@@ -297,7 +297,7 @@ Artificial Intelligence & Data Science Student
 
 GitHub: https://github.com/sapnarathore0810
 
-LinkedIn: *(Add your LinkedIn profile here)*
+LinkedIn:www.linkedin.com/in/sapna-rathore
 
 ---
 
