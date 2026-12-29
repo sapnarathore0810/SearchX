@@ -1,327 +1,690 @@
 <div align="center">
-<img src="https://capsule-render.vercel.app/api?type=waving&amp;color=0:071525,50:155E75,100:22D3EE&amp;height=230&amp;section=header&amp;text=SearchX&amp;fontSize=76&amp;fontColor=FFFFFF&amp;fontAlignY=38&amp;desc=Enterprise%20AI%20Document%20Assistant&amp;descSize=19&amp;descAlignY=61&amp;animation=fadeIn" alt="SearchX — Enterprise AI Document Assistant" width="100%"/>
-<a href="https://github.com/sapnarathore0810/SearchX">
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&amp;weight=500&amp;size=19&amp;duration=3000&amp;pause=1000&amp;color=22B8CF&amp;center=true&amp;vCenter=true&amp;width=720&amp;lines=Transform+PDFs+into+searchable+knowledge;Hybrid+Retrieval+%7C+BM25+%2B+Vector+Search;Rank+Fusion+%7C+Cross-Encoder+Reranking;Ask+questions.+Find+evidence.+Get+answers." alt="SearchX animated feature highlights"/>
-</a>
-Turn complex PDF documents into accessible, conversational knowledge.
-A full-stack Retrieval-Augmented Generation (RAG) application combining semantic search, keyword retrieval, ranking algorithms and LLM-based answer generation with document and page references.
+
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:071525,50:155E75,100:22D3EE&height=230&text=SearchX&fontSize=76&fontColor=FFFFFF&fontAlignY=38&desc=Enterprise%20AI%20Document%20Assistant&descSize=20&descAlignY=60&animation=fadeIn" width="100%"/>
+
+<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=500&size=20&duration=3000&pause=1000&color=22D3EE&center=true&vCenter=true&width=750&lines=Transform+Documents+into+Intelligence;Advanced+Retrieval-Augmented+Generation;Hybrid+Search+%7C+BM25+%2B+Vector+Search;Cross-Encoder+Reranking+%7C+RRF;Ask+Questions.+Find+Evidence.+Get+Answers." />
+
+<br/>
+
+### Intelligent Document Search. Context-Aware Answers. Verifiable Sources.
+
+**An AI-powered document intelligence platform built using advanced Retrieval-Augmented Generation (RAG), hybrid information retrieval and Large Language Models.**
+
+<br/>
+
 ![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![Flask](https://img.shields.io/badge/Flask-17212B?style=for-the-badge&logo=flask&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-000000?style=for-the-badge&logo=flask&logoColor=white)
 ![ChromaDB](https://img.shields.io/badge/ChromaDB-FF6B6B?style=for-the-badge)
 ![Groq](https://img.shields.io/badge/Groq-F55036?style=for-the-badge)
-![RAG](https://img.shields.io/badge/AI-RAG%20Pipeline-0891B2?style=for-the-badge)
+![RAG](https://img.shields.io/badge/Advanced_RAG-0891B2?style=for-the-badge)
+![SQLite](https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
+
+<br/>
+
 ![Stars](https://img.shields.io/github/stars/sapnarathore0810/SearchX?style=flat-square&color=22D3EE)
 ![Forks](https://img.shields.io/github/forks/sapnarathore0810/SearchX?style=flat-square&color=22D3EE)
-![Last commit](https://img.shields.io/github/last-commit/sapnarathore0810/SearchX?style=flat-square&color=22D3EE)
-![Issues](https://img.shields.io/github/issues/sapnarathore0810/SearchX?style=flat-square&color=22D3EE)
-Overview · Features · Architecture · AI Pipeline · Setup · API · Evaluation
+![Last Commit](https://img.shields.io/github/last-commit/sapnarathore0810/SearchX?style=flat-square&color=22D3EE)
+![Languages](https://img.shields.io/github/languages/count/sapnarathore0810/SearchX?style=flat-square&color=22D3EE)
+![Repo Size](https://img.shields.io/github/repo-size/sapnarathore0810/SearchX?style=flat-square&color=22D3EE)
+
+<br/>
+
+[Overview](#-overview) •
+[Features](#-key-features) •
+[Architecture](#-system-architecture) •
+[AI Pipeline](#-ai-engineering-pipeline) •
+[Installation](#-getting-started) •
+[Developer](#-developer)
+
 </div>
+
 ---
-Overview
-The problem
-Organizations, researchers and students often need to extract precise information from lengthy reports, policies, manuals and academic PDFs. Searching for exact keywords can miss relevant passages that use different wording, while a standalone LLM may answer without access to the source material.
-The solution
-SearchX provides a conversational interface over an uploaded PDF collection. Its retrieval pipeline combines keyword matching with semantic similarity, merges the results, reranks candidate passages and passes selected evidence to an LLM. Users can inspect the document names and page numbers associated with the retrieved context.
-Traditional PDF search	SearchX
-Exact keyword matching	Keyword and meaning-based retrieval
-Manual reading of matching pages	AI-generated synthesis of selected evidence
-Repeated search for each question	Conversational interface with stored chats
-Page navigation by hand	Dedicated page-number query route
-User assembles the answer	Generated answer accompanied by source references
-Features
-<table>
-<tr>
-<td width="50%" valign="top">
-📄 Document intelligence
-Upload multiple PDF files in one request.
-Parse text and create page-aware chunks.
-Store embeddings and document metadata.
-Detect duplicate content using SHA-256.
-Replace same-name uploads and manage documents.
-</td>
-<td width="50%" valign="top">
-🔎 Advanced retrieval
-Dense vector search using BGE embeddings.
-Sparse lexical search using BM25.
-Reciprocal Rank Fusion (RRF).
-BGE cross-encoder reranking.
-Direct metadata filtering for page queries.
-</td>
-</tr>
-<tr>
-<td valign="top">
-🧠 Grounded AI answers
-Groq-hosted Llama 3.3 70B by default.
-Context-focused prompts and source metadata.
-Factual questions, summaries and comparisons.
-Configurable LLM model.
-Adaptive output token budgets.
-</td>
-<td valign="top">
-💬 Product experience
-Flask landing page, workspace and settings.
-Persistent conversations in SQLite.
-Chat title editing and deletion.
-Text and Markdown conversation exports.
-Retrieval-stage counts and query latency.
-</td>
-</tr>
-</table>
-System Architecture
-Document ingestion
-```mermaid
-flowchart LR
-    A["PDF uploads"] --> B["Flask upload API"]
-    B --> C["File validation and SHA-256"]
-    C --> D["PDF parsing"]
-    D --> E["Page-aware chunking"]
-    E --> F["BGE embeddings"]
-    F --> G[("ChromaDB")]
-    E --> H[("SQLite metadata")]
-    B --> I[("Local PDF storage")]
-    classDef input fill:#164e63,stroke:#22d3ee,color:#ffffff
-    classDef process fill:#1e3a5f,stroke:#60a5fa,color:#ffffff
-    classDef store fill:#134e4a,stroke:#2dd4bf,color:#ffffff
-    class A,B input
-    class C,D,E,F process
-    class G,H,I store
-```
-Question answering
+
+## 📖 Overview
+
+**SearchX** is an AI-powered Enterprise Document Assistant designed to transform complex PDF documents into an interactive and searchable knowledge base.
+
+Traditional document search relies heavily on keyword matching, requiring users to manually read lengthy documents to find relevant information.
+
+SearchX addresses this problem through an advanced **Retrieval-Augmented Generation (RAG)** architecture that combines:
+
+- Semantic Vector Search
+- BM25 Keyword Retrieval
+- Hybrid Information Retrieval
+- Reciprocal Rank Fusion (RRF)
+- Cross-Encoder Reranking
+- Context-Grounded LLM Generation
+- Page-Level Source References
+
+The platform enables users to upload PDF documents, ask natural-language questions, generate summaries, compare information and retrieve relevant evidence.
+
+> SearchX is more than a PDF chatbot — it is a full-stack AI document intelligence system designed around advanced information retrieval.
+
+---
+
+## 🎯 Problem Statement
+
+Organizations, researchers and students frequently work with large volumes of unstructured documents, including:
+
+- Corporate reports
+- Research papers
+- Business policies
+- Technical manuals
+- Audit reports
+- Academic documents
+- Operational guidelines
+
+Manually searching through these documents is time-consuming, inefficient and prone to overlooking important information.
+
+SearchX simplifies document analysis by allowing users to interact with documents through natural-language conversations.
+
+### Traditional Search vs SearchX
+
+| Traditional Document Search | SearchX |
+|---|---|
+| Exact keyword matching | Semantic and keyword retrieval |
+| Manual document reading | AI-powered answer generation |
+| Limited contextual understanding | Context-aware retrieval |
+| Manual page navigation | Page-specific search |
+| Repeated manual searches | Conversational interaction |
+| User synthesizes information | AI synthesizes retrieved evidence |
+| Limited search diagnostics | Retrieval-stage diagnostics |
+
+---
+
+## ✨ Key Features
+
+### 📄 Document Intelligence
+
+- Multiple PDF uploads
+- Automated PDF text extraction
+- Page-aware document chunking
+- Document metadata extraction
+- Duplicate content detection using SHA-256
+- Document replacement and management
+
+### 🔍 Advanced Information Retrieval
+
+- Dense vector search
+- Sparse BM25 keyword search
+- Hybrid retrieval pipeline
+- Reciprocal Rank Fusion
+- Cross-Encoder Reranking
+- Page-specific metadata filtering
+
+### 🧠 Artificial Intelligence
+
+- Groq Llama 3.3 70B integration
+- Context-grounded answer generation
+- Document summarization
+- Information comparison
+- Adaptive response token budgets
+- Prompt-based hallucination mitigation
+- Document and page references
+
+### 💬 Conversational Experience
+
+- Interactive chat interface
+- Persistent conversation history
+- Conversation management
+- Chat title editing
+- TXT and Markdown chat export
+- Settings management
+
+### 📊 Retrieval Diagnostics
+
+- Vector retrieval candidate count
+- BM25 retrieval candidate count
+- Hybrid retrieval results
+- RRF results
+- Reranked candidate count
+- Final context chunk count
+- End-to-end response time
+
+---
+
+## 🛠️ Technology Stack
+
+<div align="center">
+
+<img src="https://skillicons.dev/icons?i=python,flask,sqlite,html,css,js,git,github&theme=dark" />
+
+</div>
+
+<br/>
+
+| Technology | Purpose |
+|---|---|
+| Python | Core application development |
+| Flask | Backend and API development |
+| HTML5 | Frontend structure |
+| CSS3 | User interface styling |
+| JavaScript | Frontend interactivity |
+| SQLite | Conversation and document metadata |
+| ChromaDB | Vector database |
+| PyMuPDF | PDF processing |
+| Sentence Transformers | Text embeddings |
+| BAAI/bge-small-en-v1.5 | Semantic embedding model |
+| BM25 | Keyword-based retrieval |
+| RRF | Retrieval rank fusion |
+| BAAI/bge-reranker-base | Cross-encoder reranking |
+| Groq API | LLM inference |
+| Llama 3.3 70B | Answer generation |
+
+---
+
+## 🏗️ System Architecture
+
+SearchX consists of two major pipelines:
+
+1. Document Ingestion Pipeline
+2. Intelligent Question Answering Pipeline
+
+### Document Ingestion Pipeline
+
 ```mermaid
 flowchart TD
-    U["User question"] --> Q{"Page-specific query?"}
-    Q -->|Yes| P["Filter by page and uploaded documents"]
-    Q -->|No| V["Dense vector retrieval"]
-    Q -->|No| M["BM25 keyword retrieval"]
-    V --> R["Reciprocal Rank Fusion"]
-    M --> R
-    R --> X["Cross-encoder reranking"]
-    X --> T["Select up to 5 chunks"]
-    P --> C["Build grounded context"]
-    T --> C
-    H["Recent chat messages"] --> L["Groq LLM"]
-    C --> L
-    L --> A["Answer and document/page references"]
-    A --> S[("SQLite conversation history")]
-    A --> UI["Web interface and retrieval details"]
-    classDef input fill:#164e63,stroke:#22d3ee,color:#ffffff
-    classDef process fill:#1e3a5f,stroke:#60a5fa,color:#ffffff
-    classDef output fill:#134e4a,stroke:#2dd4bf,color:#ffffff
-    class U,Q input
-    class P,V,M,R,X,T,C,H,L process
-    class A,S,UI output
-```
-AI Engineering Pipeline
-<details open>
-<summary><b>01 · PDF parsing and smart chunking</b></summary>
-PDF content is extracted with page context, then divided into smaller, searchable passages. The configuration specifies a target maximum chunk length of 1,200 characters, a minimum paragraph threshold of 100 characters, and a heading-length threshold of 100 characters. Page and document metadata are preserved for retrieval and source references.
-</details>
-<details open>
-<summary><b>02 · Dense embeddings and ChromaDB</b></summary>
-The BAAI/bge-small-en-v1.5 model converts text into dense vectors. ChromaDB stores searchable chunks and associated metadata, allowing a natural-language query to retrieve passages based on their semantic similarity.
-</details>
-<details open>
-<summary><b>03 · Hybrid retrieval — dense + sparse search</b></summary>
-Vector search captures meaning and related concepts; BM25 captures exact terms, names and identifiers. Combining both helps address different classes of questions. SearchX requests a top-k of 10 from its hybrid search stage.
-Retrieval method	Strength	Example query
-Dense vector search	Semantic similarity	"How can operational efficiency be improved?"
-BM25	Specific terms and identifiers	"What does Policy 4.2 require?"
-Metadata filtering	Known page location	"Summarize page 10."
-</details>
-<details open>
-<summary><b>04 · Reciprocal Rank Fusion (RRF)</b></summary>
-RRF combines ranked results from the vector and BM25 retrieval branches using their rank positions rather than assuming that their raw scores are comparable.
-```math
-\operatorname{RRF}(d)=\sum_{r\in R}\frac{1}{k+\operatorname{rank}_r(d)}
-```
-Here, R represents the input ranked lists, d is a candidate passage, and k is a smoothing constant.
-</details>
-<details open>
-<summary><b>05 · Cross-encoder reranking</b></summary>
-The BAAI/bge-reranker-base model assesses each candidate together with the user's question to produce a finer-grained relevance ordering. The application requests up to ten reranked chunks and selects the first five for the standard semantic query route.
-</details>
-<details open>
-<summary><b>06 · Context-grounded generation</b></summary>
-Retrieved passages are formatted with document and page information, combined with a structured prompt and up to five recent conversation messages, and submitted to Groq. The default model is `llama-3.3-70b-versatile`. The prompt instructs the LLM to answer from retrieved context, acknowledge missing evidence and avoid fabricated information.
-The returned source list deduplicates retrieved passages by document and page. These references support review, but are not a claim-by-claim verification of the generated answer.
-</details>
-Pipeline configuration at a glance
-The charts below show configured limits, not measured accuracy or benchmark results.
-Semantic retrieval configuration	Limit
-Hybrid retrieval top-k	`██████████` 10
-Cross-encoder rerank top-k	`██████████` 10
-Passages sent to LLM	`█████░░░░░` 5
+    A[User Uploads PDF] --> B[File Validation]
+    B --> C[SHA-256 Duplicate Detection]
+    C --> D[PDF Text Extraction]
+    D --> E[Smart Chunking]
+    E --> F[Page Metadata Extraction]
+    F --> G[Embedding Generation]
+    G --> H[(ChromaDB Vector Database)]
+    F --> I[(SQLite Metadata)]
 
-Query complexity	Maximum output tokens
-Simple — factual question	`█████░░░░░░░` 500
-Medium — explanation or synthesis	`████████░░░░` 800
-Complex — comparison or executive summary	`████████████` 1,200
-The page-specific route bypasses normal reranking and sends the available chunks for the requested page; it is not restricted to five chunks.
-Technology Stack
-<div align="center">
-<img src="https://skillicons.dev/icons?i=python,flask,sqlite,html,css,js,git,github&amp;theme=dark" alt="Python, Flask, SQLite, HTML, CSS, JavaScript, Git and GitHub technology icons"/>
-</div>
-Layer	Technologies	Responsibility
-Frontend	HTML, CSS, JavaScript, Jinja	Flask web interface
-Backend	Python, Flask	API routes, orchestration and file management
-PDF processing	PyMuPDF	PDF text and page extraction
-Embeddings	Sentence Transformers, BAAI/bge-small-en-v1.5	Semantic vector representations
-Vector storage	ChromaDB	Persistent chunk and vector storage
-Keyword retrieval	rank-bm25	Lexical matching
-Rank fusion	RRF	Combine independently ranked candidates
-Reranking	BAAI/bge-reranker-base	Query-passage relevance scoring
-Generation	Groq SDK, Llama 3.3 70B	Context-grounded answer generation
-Relational storage	SQLite	Documents, settings, messages and conversations
-Example Workflow
-Start SearchX and open the web interface.
-Upload a text-based PDF, such as a research paper or company report.
-Wait while the application parses, chunks and indexes the document.
-Ask a natural-language or page-specific question.
-Review the generated answer, retrieved document/page sources and retrieval details.
-Continue the conversation or export it in TXT or Markdown format.
-Example question	Expected task
-"What is the main objective of this document?"	Extract key facts
-"Explain the recommendations in simple language."	Synthesize relevant passages
-"What is written on page 18?"	Page-specific metadata retrieval
-"Compare the findings and recommendations."	Combine relevant evidence
-"Prepare an executive summary."	Summarize retrieved context
-"Is a refund policy mentioned?"	Search for supporting evidence or identify missing information
-Project Structure
+    style A fill:#0891b2,color:#fff
+    style D fill:#2563eb,color:#fff
+    style E fill:#2563eb,color:#fff
+    style G fill:#7c3aed,color:#fff
+    style H fill:#059669,color:#fff
+    style I fill:#059669,color:#fff
+```
+
+### Intelligent Question Answering Pipeline
+
+```mermaid
+flowchart TD
+    A[User Question] --> B{Query Type Detection}
+
+    B -->|Semantic Query| C[Vector Search]
+    B -->|Semantic Query| D[BM25 Search]
+
+    C --> E[Reciprocal Rank Fusion]
+    D --> E
+
+    E --> F[Cross-Encoder Reranking]
+    F --> G[Top 5 Relevant Chunks]
+
+    B -->|Page Specific Query| H[Metadata Filtering]
+
+    G --> I[Context Construction]
+    H --> I
+
+    I --> J[Groq Llama 3.3]
+    K[Conversation History] --> J
+
+    J --> L[Generated Answer]
+    L --> M[Document and Page References]
+    L --> N[(SQLite Conversation History)]
+
+    style A fill:#0891b2,color:#fff
+    style E fill:#2563eb,color:#fff
+    style F fill:#7c3aed,color:#fff
+    style J fill:#ea580c,color:#fff
+    style L fill:#059669,color:#fff
+    style M fill:#059669,color:#fff
+```
+
+---
+
+## 🧠 AI Engineering Pipeline
+
+### 1. PDF Parsing
+
+Uploaded PDF documents are processed using PyMuPDF to extract textual content while preserving page information.
+
+This allows SearchX to identify the source document and page associated with retrieved information.
+
+### 2. Smart Chunking
+
+Large documents are divided into smaller, searchable text segments known as chunks.
+
+The system uses configurable chunking thresholds to prepare text for embedding generation and efficient retrieval.
+
+| Configuration | Value |
+|---|---|
+| Target maximum chunk length | 1200 characters |
+| Minimum paragraph threshold | 100 characters |
+| Heading length threshold | 100 characters |
+
+### 3. Embedding Generation
+
+SearchX uses the following embedding model:
+
+**BAAI/bge-small-en-v1.5**
+
+Embeddings convert textual information into numerical vector representations that capture semantic meaning.
+
+This enables the system to retrieve relevant passages even when the user's question contains different wording.
+
+### 4. Vector Database
+
+ChromaDB stores document chunks, embeddings and associated metadata.
+
+The database supports semantic similarity search and metadata-based retrieval.
+
+### 5. Hybrid Search
+
+SearchX combines two retrieval strategies.
+
+| Vector Search | BM25 Search |
+|---|---|
+| Semantic understanding | Keyword matching |
+| Dense embeddings | Sparse retrieval |
+| Meaning-based similarity | Term-based relevance |
+| Useful for conceptual queries | Useful for exact terms |
+
+```mermaid
+flowchart LR
+    Q[User Query] --> V[Vector Search]
+    Q --> B[BM25 Search]
+    V --> R[Rank Fusion]
+    B --> R
+    R --> F[Combined Candidates]
+
+    style Q fill:#0891b2,color:#fff
+    style V fill:#2563eb,color:#fff
+    style B fill:#2563eb,color:#fff
+    style R fill:#7c3aed,color:#fff
+    style F fill:#059669,color:#fff
+```
+
+### 6. Reciprocal Rank Fusion
+
+Reciprocal Rank Fusion combines independently ranked retrieval results based on their rank positions.
+
+The formula is:
+
+```math
+RRF(d)=\sum_{r\in R}\frac{1}{k+rank_r(d)}
+```
+
+RRF avoids directly comparing the different raw scoring scales produced by vector search and BM25.
+
+### 7. Cross-Encoder Reranking
+
+SearchX uses:
+
+**BAAI/bge-reranker-base**
+
+The cross-encoder evaluates each query and candidate passage together to determine their relevance.
+
+The highest-ranked chunks are selected for answer generation.
+
+### 8. Page-Specific Retrieval
+
+When a user asks:
+
+> What is written on page 18?
+
+SearchX detects the page number and retrieves matching chunks through metadata filtering.
+
+This bypasses the conventional semantic reranking pipeline.
+
+### 9. LLM Answer Generation
+
+The retrieved context is passed to Groq.
+
+**Default model: llama-3.3-70b-versatile**
+
+The model receives:
+
+- User question
+- Relevant document chunks
+- Document metadata
+- Structured instructions
+- Recent conversation messages
+
+The generated response is accompanied by document and page references.
+
+Context-based prompting helps mitigate hallucinations but does not guarantee that every generated claim is correct.
+
+---
+
+## 📊 Pipeline Configuration
+
+### Retrieval Stage Limits
+
+```text
+Hybrid Retrieval Top-K     ██████████   10
+Cross-Encoder Rerank Top-K  ██████████   10
+Final Context Chunks        █████        5
+```
+
+The standard semantic retrieval pipeline selects up to five chunks for LLM generation.
+
+Page-specific retrieval follows a separate route and may return more chunks.
+
+### Adaptive Response Generation
+
+SearchX adjusts the maximum output token budget according to question complexity.
+
+```mermaid
+pie showData
+    title Configured Output Token Budgets
+    "Simple Query" : 500
+    "Medium Query" : 800
+    "Complex Query" : 1200
+```
+
+| Query Complexity | Maximum Output Tokens |
+|---|---:|
+| Simple factual questions | 500 |
+| Explanations and synthesis | 800 |
+| Complex comparisons and summaries | 1200 |
+
+*These are configured token limits, not measured performance results or usage percentages.*
+
+---
+
+## 💡 Real-World Applications
+
+| Domain | Application |
+|---|---|
+| Enterprise | Internal knowledge management |
+| Education | Interactive learning from academic PDFs |
+| Research | Research paper exploration |
+| Audit | Finding relevant evidence in audit reports |
+| Finance | Exploring financial documents |
+| Legal | Locating clauses and policies for review |
+| Human Resources | Employee policy assistance |
+| Operations | Searching technical manuals and procedures |
+
+---
+
+## 💬 Example Queries
+
+### Document Understanding
+
+- What is the purpose of this document?
+- Explain the key findings.
+- Generate an executive summary.
+- What are the major recommendations?
+
+### Page-Specific Questions
+
+- Explain page 10.
+- What is written on page 18?
+- Summarize page 25.
+
+### Comparative Analysis
+
+- Compare the findings and recommendations.
+- Explain the differences between the two sections.
+- Identify similarities and differences.
+
+### Information Extraction
+
+- List the important requirements.
+- Identify the key operational challenges.
+- What improvements are suggested?
+
+---
+
+## 📂 Project Structure
+
 ```text
 SearchX/
-├── app.py                     # Main Flask application and APIs
-├── app_streamlit.py           # Additional Streamlit entry point
-├── config.py                  # Storage paths and chunk thresholds
-├── database.py                # SQLite persistence
-├── chunking/
-│   └── smart_chunk.py         # Page-aware chunk creation
+│
+├── app.py
+├── app_streamlit.py
+├── config.py
+├── database.py
+├── requirements.txt
+├── .env.example
+├── .gitignore
+│
 ├── parser/
-│   └── pdf_parser.py          # PDF parsing
+│   └── pdf_parser.py
+│
+├── chunking/
+│   └── smart_chunk.py
+│
 ├── embeddings/
-│   └── embedding.py           # Embedding generation
-├── vectordb/
-│   └── database.py            # ChromaDB storage and metadata retrieval
+│   └── embedding.py
+│
 ├── retrieval/
-│   ├── vector_search.py       # Dense retrieval
-│   ├── hybrid.py              # Hybrid search
-│   ├── rrf.py                 # Reciprocal Rank Fusion
-│   └── reranker.py            # Cross-encoder reranking
+│   ├── vector_search.py
+│   ├── hybrid.py
+│   ├── rrf.py
+│   └── reranker.py
+│
+├── vectordb/
+│   └── database.py
+│
 ├── llm/
-│   └── groq_client.py         # LLM integration
+│   └── groq_client.py
+│
 ├── prompts/
-│   └── rag_prompt.py          # Grounded RAG prompt template
-├── static/                    # Frontend assets
-├── templates/                 # Landing, app and settings pages
-├── verify_phase4.py           # Verification script
-├── verify_phase5.py           # Verification script
-├── requirements.txt           # Python dependency list
-├── .env.example               # API key configuration example
+│   └── rag_prompt.py
+│
+├── templates/
+├── static/
+│
+├── verify_phase4.py
+├── verify_phase5.py
+│
 └── README.md
 ```
-The application creates `data/uploaded_pdfs/` and `data/chroma_db/` locally for runtime storage. SQLite uses `searchx.db`.
-Getting Started
-Prerequisites
-Python and pip in a virtual environment.
-A Groq API key from Groq Console.
-Network connectivity for the initial model downloads and Groq API calls.
-Sufficient disk space and memory for the embedding and reranking models.
-1. Clone the repository
-```bash
-git clone https://github.com/sapnarathore0810/SearchX.git
-cd SearchX
-```
-2. Create a virtual environment
-Windows (PowerShell)
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-```
-macOS / Linux
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-```
-3. Install dependencies
-```bash
-python -m pip install -r requirements.txt
-```
-> The current requirements file contains Windows-specific packages and CUDA-specific PyTorch pins. If installation fails on your platform, use compatible PyTorch builds and platform-appropriate dependencies. A cross-platform clean-install test is not documented yet.
-4. Configure environment variables
-Copy `.env.example` to a new `.env` file, then set:
-```env
-GROQ_API_KEY=your_groq_api_key
-GROQ_MODEL=llama-3.3-70b-versatile
-```
-`GROQ_MODEL` is optional; the application uses the listed model by default. If the provider changes its available models, update this setting to an available compatible model. Never commit a real API key.
-5. Run SearchX
-```bash
-python app.py
-```
-Open http://localhost:5000 in your browser. The main workspace is available at http://localhost:5000/app.
-API Reference
-The following are selected routes implemented in the Flask backend.
-Method	Endpoint	Purpose
-POST	`/api/upload`	Upload PDFs using multipart field `files`
-POST	`/api/query`	Retrieve context and generate an answer
-GET	`/api/status`	Retrieve stored chunk count
-GET	`/api/documents`	List uploaded documents
-DELETE	`/api/documents/<doc_id>`	Delete document and associated embeddings
-PUT	`/api/documents/<doc_id>/rename`	Rename a document
-GET / POST	`/api/conversations`	List or create conversations
-GET / DELETE	`/api/conversations/<conversation_id>`	Retrieve or delete a conversation
-PUT	`/api/conversations/<conversation_id>/title`	Update chat title
-GET	`/api/conversations/<conversation_id>/export/<format>`	Export TXT or Markdown
-GET / PUT	`/api/settings`	Read or update settings
-<details>
-<summary><b>Example query request</b></summary>
+
+---
+
+## 🔌 API Reference
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/upload` | Upload PDF documents |
+| POST | `/api/query` | Generate an answer |
+| GET | `/api/status` | Retrieve database status |
+| GET | `/api/documents` | Retrieve document list |
+| DELETE | `/api/documents/<id>` | Delete document |
+| GET | `/api/conversations` | Retrieve conversation history |
+| POST | `/api/conversations` | Create conversation |
+| GET | `/api/settings` | Retrieve settings |
+| PUT | `/api/settings` | Update settings |
+
+### Example Query Request
+
 ```json
 {
   "question": "Summarize page 10.",
   "conversation_history": []
 }
 ```
-Send a POST request with this JSON body to `/api/query` after uploading a document. A successful response contains `answer`, `sources`, and `retrieval_details`. The semantic path reports vector, BM25, fused and reranked candidate counts, selected chunks, and elapsed query time.
-</details>
-Evaluation
-SearchX exposes runtime retrieval diagnostics and includes `verify_phase4.py` and `verify_phase5.py` for pipeline verification. A formal benchmark comparing the retrieval methods is a valuable next step.
-Metric	What it would measure
-Recall@k	Fraction of relevant passages recovered in the top k
-MRR	Rank position of the first relevant passage
-nDCG@k	Quality of the relevance ordering
-Citation correctness	Whether cited pages support generated claims
-Answer groundedness	Whether claims follow from retrieved evidence
-End-to-end latency	Time from question submission to response
-No measured accuracy, latency average or benchmark scores are claimed here. The limits in the pipeline diagrams are taken from the application configuration and query logic.
-Real-World Applications
-Use case	How SearchX can help
-Enterprise knowledge	Search internal manuals and policies
-Audit and compliance	Locate requirements and supporting pages
-Research	Explore academic papers and technical reports
-Education	Ask questions about notes and reference PDFs
-Operations	Find relevant procedures within long documents
-Limitations & Production Considerations
-Retrieval quality depends on document parsing, chunking and the relevance of selected context. Full-document summaries may miss material outside the selected chunks.
-The current pipeline focuses on text-based PDFs. Scanned PDFs may require OCR.
-Prompt constraints and source metadata help reduce unsupported generation, but cannot guarantee factual accuracy.
-Retrieved context and recent chat messages are sent to the configured Groq API. Use non-sensitive test documents unless your organization's data-handling policy permits this.
-Flask's current entry point uses debug mode and exposes document management routes. Add authentication, authorization, upload hardening, secure transport and production server configuration before public or sensitive deployment.
-Keep local data, uploaded PDFs, database files and secrets out of public version control; review any already-tracked runtime database before sharing the repository.
-Roadmap
-[ ] OCR support for scanned PDFs
-[ ] DOCX, PPTX and TXT ingestion
-[ ] Retrieval benchmark and ablation study
-[ ] Citation-level evidence verification
-[ ] User authentication and document-level access controls
-[ ] Containerized, production-ready deployment
-[ ] Broader multilingual support
+
+The API response includes:
+
+- Generated answer
+- Document and page references
+- Retrieval diagnostics
+- Response time
+
 ---
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- Python
+- Git
+- Groq API Key
+- Internet connection for initial model downloads and LLM inference
+
+### Step 1 — Clone Repository
+
+```bash
+git clone https://github.com/sapnarathore0810/SearchX.git
+cd SearchX
+```
+
+### Step 2 — Create Virtual Environment
+
+```bash
+python -m venv .venv
+```
+
+Windows PowerShell:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+Linux / macOS:
+
+```bash
+source .venv/bin/activate
+```
+
+### Step 3 — Install Dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+The dependency file contains platform-specific packages and PyTorch versions. Adjust these to match your operating system and hardware if required.
+
+### Step 4 — Environment Configuration
+
+Obtain an API key from:
+
+https://console.groq.com/keys
+
+Create a `.env` file in the root directory.
+
+```env
+GROQ_API_KEY=your_api_key_here
+GROQ_MODEL=llama-3.3-70b-versatile
+```
+
+Never commit your actual API key to GitHub.
+
+### Step 5 — Run Application
+
+```bash
+python app.py
+```
+
+Open your browser and navigate to:
+
+```text
+http://localhost:5000
+```
+
+---
+
+## 📈 Evaluation and Retrieval Diagnostics
+
+SearchX provides runtime information about its retrieval pipeline.
+
+| Evaluation Area | Description |
+|---|---|
+| Vector Retrieval | Semantic candidate retrieval |
+| BM25 Retrieval | Keyword candidate retrieval |
+| Rank Fusion | Combined retrieval results |
+| Reranking | Relevance-based candidate ordering |
+| Context Selection | Final passages passed to LLM |
+| Response Latency | End-to-end query execution time |
+
+Future benchmark evaluation can include:
+
+- Precision@K
+- Recall@K
+- Mean Reciprocal Rank (MRR)
+- nDCG
+- Answer groundedness
+- Citation correctness
+- Average response latency
+
+Formal benchmark results are not yet documented.
+
+---
+
+## 🔐 Limitations and Security Considerations
+
+- The current pipeline primarily supports text-based PDFs.
+- Scanned PDFs may require OCR.
+- Generated responses depend on the quality of retrieved evidence.
+- Source references should be reviewed when accuracy is critical.
+- Retrieved context is transmitted to the configured Groq API.
+- Authentication, access control and production server configuration are required before sensitive or public deployment.
+- API keys, uploaded private documents and runtime databases should not be committed to public repositories.
+
+---
+
+## 🔮 Future Roadmap
+
+- [ ] OCR support for scanned documents
+- [ ] DOCX, TXT and PPTX support
+- [ ] Multilingual document retrieval
+- [ ] Advanced retrieval evaluation dashboard
+- [ ] Automated citation verification
+- [ ] User authentication
+- [ ] Role-based access control
+- [ ] Docker containerization
+- [ ] Production cloud deployment
+- [ ] Voice-based document interaction
+
+---
+
+## 🎓 Engineering Concepts Demonstrated
+
+This project demonstrates practical implementation of:
+
+- Retrieval-Augmented Generation (RAG)
+- Natural Language Processing (NLP)
+- Information Retrieval
+- Dense and Sparse Search
+- Vector Embeddings
+- Vector Databases
+- Ranking Algorithms
+- Cross-Encoder Models
+- Large Language Model Integration
+- Prompt Engineering
+- REST API Development
+- Database Management
+- Full-Stack AI Application Development
+
+---
+
 <div align="center">
-Meet the Developer
-Sapna Rathore  
-Artificial Intelligence & Data Science Engineering Student
-AI Engineering · RAG Systems · Information Retrieval · Full-Stack Development
-<a href="https://github.com/sapnarathore0810"><img alt="GitHub profile" src="https://img.shields.io/badge/GitHub-sapnarathore0810-181717?style=for-the-badge&amp;logo=github"/></a>
-<a href="https://www.linkedin.com/in/sapna-rathore/"><img alt="LinkedIn profile" src="https://img.shields.io/badge/LinkedIn-Sapna%20Rathore-0A66C2?style=for-the-badge&amp;logo=linkedin&amp;logoColor=white"/></a>
-If SearchX interests you, consider starring the repository.
-<img src="https://capsule-render.vercel.app/api?type=waving&amp;color=0:071525,50:155E75,100:22D3EE&amp;height=100&amp;section=footer" alt="" width="100%"/>
+
+## 👩‍💻 Developer
+
+### Sapna Rathore
+
+**Artificial Intelligence & Data Science Engineering Student**
+
+AI Engineering | Applied AI | Machine Learning | Full-Stack Development
+
+<br/>
+
+<a href="https://github.com/sapnarathore0810">
+<img src="https://img.shields.io/badge/GitHub-Sapna_Rathore-181717?style=for-the-badge&logo=github&logoColor=white"/>
+</a>
+
+<a href="https://www.linkedin.com/in/sapna-rathore/">
+<img src="https://img.shields.io/badge/LinkedIn-Sapna_Rathore-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white"/>
+</a>
+
+<br/><br/>
+
+### ⭐ Support the Project
+
+If you found SearchX interesting, consider giving this repository a star.
+
+**Building intelligent solutions for real-world problems.**
+
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:071525,50:155E75,100:22D3EE&height=120&section=footer" width="100%"/>
+
 </div>
